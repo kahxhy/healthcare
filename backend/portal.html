@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HealthCare AI — Your Health. Your Data. Smarter Healthcare.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; background: radial-gradient(circle at top right, #111c44 0%, #060b1e 55%, #030712 100%); color: #e2e8f0; min-height: 100vh; }
+    .glass { background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(16px); border: 1px solid rgba(56, 189, 248, 0.18); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45); }
+    .glass-hover:hover { border-color: rgba(34, 211, 238, 0.45); box-shadow: 0 0 25px rgba(34, 211, 238, 0.12); transition: all 0.2s ease; }
+    .btn-primary { background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 55%, #6366f1 100%); color: white; font-weight: 600; transition: all 0.2s ease; }
+    .btn-primary:hover { filter: brightness(1.1); box-shadow: 0 0 20px rgba(56, 189, 248, 0.35); }
+    .chip-active { background: rgba(6, 182, 212, 0.2); border-color: #22d3ee !important; color: #67e8f9; }
+    .hidden-view { display: none !important; }
+  </style>
+</head>
+<body class="antialiased">
+  <!-- Top Safety Disclaimer Bar -->
+  <div class="bg-slate-950/90 border-b border-cyan-500/20 px-4 py-2 text-center text-xs text-slate-300">
+    <span class="text-cyan-400 font-semibold">Medical Safety Notice:</span>
+    HealthCare AI is an educational healthcare assistance tool. It does not provide a confirmed medical diagnosis, replace a qualified professional, or prescribe treatment. In an emergency, call <strong class="text-rose-400">112</strong> immediately.
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sticky top-0 z-40 glass border-b border-cyan-500/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('landing')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/><circle cx="12" cy="12" r="10"/></svg>
+        </div>
+        <div>
+          <span class="font-bold text-lg tracking-tight text-white">HealthCare <span class="text-cyan-400">AI</span></span>
+          <span class="hidden sm:inline-block ml-2 text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">Assistant</span>
+        </div>
+      </div>
+
+      <!-- Public Nav -->
+      <div id="nav-public" class="flex items-center gap-3 text-sm">
+        <button onclick="navigate('landing')" class="text-slate-300 hover:text-cyan-300 px-2 py-1">Home</button>
+        <a href="#features" onclick="navigate('landing')" class="hidden md:inline text-slate-300 hover:text-cyan-300 px-2 py-1">Features</a>
+        <a href="#how-it-works" onclick="navigate('landing')" class="hidden md:inline text-slate-300 hover:text-cyan-300 px-2 py-1">How It Works</a>
+        <button onclick="navigate('login')" class="px-4 py-1.5 rounded-lg border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/10">Login</button>
+        <button onclick="navigate('register')" class="px-4 py-1.5 rounded-lg btn-primary">Register</button>
+      </div>
+
+      <!-- Authenticated Nav -->
+      <div id="nav-auth" class="hidden-view flex items-center gap-2 sm:gap-3 text-xs sm:text-sm overflow-x-auto">
+        <button onclick="navigate('dashboard')" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 text-slate-200">Dashboard</button>
+        <button onclick="navigate('symptoms')" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 text-slate-200">Symptoms</button>
+        <button onclick="navigate('reports')" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 text-slate-200">Reports</button>
+        <button onclick="navigate('combined')" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 text-slate-200">Combined</button>
+        <button onclick="navigate('chat')" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 text-slate-200">AI Chat</button>
+        <button onclick="navigate('history')" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 text-slate-200">History</button>
+        <button onclick="navigate('ml')" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 text-purple-300">ML Metrics</button>
+        <button onclick="navigate('profile')" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 text-cyan-300">Profile</button>
+        <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 hover:bg-rose-500/25">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Toast / Alert Box -->
+  <div id="toast" class="hidden-view fixed bottom-5 right-5 z-50 max-w-sm glass rounded-xl p-4 border-l-4 border-cyan-400 text-sm"></div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- 1. LANDING PAGE -->
+    <section id="view-landing" class="space-y-16">
+      <div class="grid lg:grid-cols-2 gap-10 items-center py-6">
+        <div class="space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-medium">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+            AI-Powered Healthcare Assistance Platform
+          </div>
+          <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+            Your Health. Your Data. <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400">Smarter Healthcare.</span>
+          </h1>
+          <p class="text-lg text-slate-300 leading-relaxed">
+            Understand your symptoms and medical reports with AI-powered healthcare assistance. Built with safety-first emergency triage, lab value explanations, and personal health tracking.
+          </p>
+          <div class="flex flex-wrap gap-4">
+            <button onclick="navigate('register')" class="px-6 py-3 rounded-xl btn-primary text-sm">Get Started</button>
+            <a href="#features" class="px-6 py-3 rounded-xl glass glass-hover text-sm text-cyan-300 font-medium">Explore Features</a>
+          </div>
+        </div>
+
+        <div class="glass rounded-3xl p-8 relative overflow-hidden">
+          <div class="absolute -top-10 -right-10 w-44 h-44 bg-cyan-500/20 rounded-full blur-3xl"></div>
+          <div class="absolute -bottom-10 -left-10 w-44 h-44 bg-purple-500/20 rounded-full blur-3xl"></div>
+          <div class="relative space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-700/60 pb-4">
+              <div>
+                <p class="text-xs uppercase tracking-wider text-cyan-400">Clinical Safety Architecture</p>
+                <h3 class="text-lg font-bold text-white">Intelligent Triage &amp; Report Clarity</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-xs border border-emerald-500/30">Active</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-700/60">
+                <p class="text-cyan-300 font-semibold mb-1">Symptom Triage</p>
+                <p class="text-slate-400">Red-flag emergency detection before ML pattern matching.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-700/60">
+                <p class="text-purple-300 font-semibold mb-1">Lab Report OCR</p>
+                <p class="text-slate-400">PDF &amp; image extraction using printed lab ranges only.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-700/60">
+                <p class="text-blue-300 font-semibold mb-1">Combined Review</p>
+                <p class="text-slate-400">Organizes symptoms + labs for your doctor visit.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-700/60">
+                <p class="text-emerald-300 font-semibold mb-1">Privacy First</p>
+                <p class="text-slate-400">JWT auth, consent controls &amp; user-owned deletion.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Features -->
+      <div id="features" class="space-y-6">
+        <h2 class="text-2xl font-bold text-white">Core Platform Capabilities</h2>
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="glass glass-hover rounded-2xl p-6 space-y-2">
+            <h3 class="font-semibold text-cyan-300">1. Symptom Analysis &amp; Safety Triage</h3>
+            <p class="text-sm text-slate-300">Searchable symptom selection, severity &amp; duration context, immediate 112 emergency warnings, and transparent ML pattern associations.</p>
+          </div>
+          <div class="glass glass-hover rounded-2xl p-6 space-y-2">
+            <h3 class="font-semibold text-purple-300">2. Medical Report Extraction</h3>
+            <p class="text-sm text-slate-300">Upload CBC, glucose, lipid, or thyroid PDFs/images. Review and edit extracted values compared against your report's printed reference ranges.</p>
+          </div>
+          <div class="glass glass-hover rounded-2xl p-6 space-y-2">
+            <h3 class="font-semibold text-blue-300">3. AI Health Assistant &amp; History</h3>
+            <p class="text-sm text-slate-300">Ask medical terminology or wellness questions with consented context, and manage your complete personal health timeline.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Step How It Works -->
+      <div id="how-it-works" class="glass rounded-3xl p-8 space-y-6">
+        <h2 class="text-2xl font-bold text-white">How HealthCare AI Works</h2>
+        <div class="grid md:grid-cols-3 gap-6 text-sm">
+          <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
+            <span class="text-cyan-400 font-bold text-lg">Step 01</span>
+            <h4 class="font-semibold text-white mt-1">Share Symptoms or Upload Lab Report</h4>
+            <p class="text-slate-400 mt-1">Enter your symptoms with severity &amp; duration, or upload a PDF/image laboratory report.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
+            <span class="text-blue-400 font-bold text-lg">Step 02</span>
+            <h4 class="font-semibold text-white mt-1">Safety Triage &amp; AI Processing</h4>
+            <p class="text-slate-400 mt-1">Emergency red flags are checked first; then values and symptom patterns are organized clearly.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
+            <span class="text-purple-400 font-bold text-lg">Step 03</span>
+            <h4 class="font-semibold text-white mt-1">Review &amp; Consult Your Doctor</h4>
+            <p class="text-slate-400 mt-1">Get plain-language explanations and general precautions to discuss with a licensed physician.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. LOGIN PAGE -->
+    <section id="view-login" class="hidden-view max-w-md mx-auto">
+      <div class="glass rounded-3xl p-8 space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Welcome Back</h2>
+          <p class="text-sm text-slate-400">Sign in to access your HealthCare AI dashboard.</p>
+        </div>
+        <form onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Email Address</label>
+            <input id="login-email" type="email" required class="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 focus:border-cyan-400 outline-none text-sm" placeholder="patient@example.com" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Password</label>
+            <div class="relative">
+              <input id="login-password" type="password" required class="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 focus:border-cyan-400 outline-none text-sm pr-16" placeholder="••••••••" />
+              <button type="button" onclick="togglePassword('login-password', this)" class="absolute right-3 top-2.5 text-xs text-cyan-400">Show</button>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl btn-primary text-sm">Sign In</button>
+        </form>
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <button onclick="handleForgotPassword()" class="text-cyan-400 hover:underline">Forgot Password?</button>
+          <button onclick="navigate('register')" class="text-cyan-400 hover:underline">Create an account</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. REGISTER PAGE -->
+    <section id="view-register" class="hidden-view max-w-lg mx-auto">
+      <div class="glass rounded-3xl p-8 space-y-5">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Create Patient Account</h2>
+          <p class="text-sm text-slate-400">Register securely with explicit health data consent.</p>
+        </div>
+        <form onsubmit="handleRegister(event)" class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Full Name *</label>
+              <input id="reg-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Email Address *</label>
+              <input id="reg-email" type="email" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm" />
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Age *</label>
+              <input id="reg-age" type="number" min="1" max="120" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Gender</label>
+              <select id="reg-gender" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm">
+                <option value="">Prefer not to say</option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Phone (Optional)</label>
+              <input id="reg-phone" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm" />
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Password (min 8 chars) *</label>
+              <input id="reg-pass" type="password" minlength="8" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Confirm Password *</label>
+              <input id="reg-pass2" type="password" minlength="8" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm" />
+            </div>
+          </div>
+          <label class="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer">
+            <input id="reg-consent" type="checkbox" required class="mt-0.5 accent-cyan-400" />
+            <span>I consent to HealthCare AI storing my symptom and report history securely for educational assistance, and I understand this is not a confirmed medical diagnosis.</span>
+          </label>
+          <button type="submit" class="w-full py-2.5 rounded-xl btn-primary text-sm">Create Account</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 4. PATIENT DASHBOARD -->
+    <section id="view-dashboard" class="hidden-view space-y-6">
+      <div class="glass rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-wider text-cyan-400">Patient Portal</p>
+          <h2 class="text-2xl font-bold text-white" id="dash-welcome">Welcome</h2>
+          <p class="text-sm text-slate-400" id="dash-profile-summary">Loading profile...</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="navigate('symptoms')" class="px-4 py-2 rounded-xl btn-primary text-xs">Analyze Symptoms</button>
+          <button onclick="navigate('reports')" class="px-4 py-2 rounded-xl glass glass-hover text-xs text-cyan-300">Upload Medical Report</button>
+          <button onclick="navigate('combined')" class="px-4 py-2 rounded-xl glass glass-hover text-xs text-purple-300">Combined Assessment</button>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass rounded-2xl p-5"><p class="text-xs text-slate-400">Symptom Assessments</p><p id="stat-assessments" class="text-3xl font-bold text-cyan-400 mt-1">0</p></div>
+        <div class="glass rounded-2xl p-5"><p class="text-xs text-slate-400">Medical Reports</p><p id="stat-reports" class="text-3xl font-bold text-blue-400 mt-1">0</p></div>
+        <div class="glass rounded-2xl p-5"><p class="text-xs text-slate-400">Combined Reviews</p><p id="stat-combined" class="text-3xl font-bold text-purple-400 mt-1">0</p></div>
+        <div class="glass rounded-2xl p-5"><p class="text-xs text-slate-400">Emergency Alerts</p><p id="stat-emergencies" class="text-3xl font-bold text-rose-400 mt-1">0</p></div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div class="glass rounded-2xl p-6 space-y-3">
+          <div class="flex justify-between items-center">
+            <h3 class="font-semibold text-white">Recent Symptom Assessments</h3>
+            <button onclick="navigate('history')" class="text-xs text-cyan-400 hover:underline">View All</button>
+          </div>
+          <div id="dash-recent-assessments" class="space-y-2 text-sm text-slate-300"></div>
+        </div>
+        <div class="glass rounded-2xl p-6 space-y-3">
+          <div class="flex justify-between items-center">
+            <h3 class="font-semibold text-white">Recent Uploaded Reports</h3>
+            <button onclick="navigate('reports')" class="text-xs text-cyan-400 hover:underline">Upload New</button>
+          </div>
+          <div id="dash-recent-reports" class="space-y-2 text-sm text-slate-300"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SYMPTOM ANALYSIS -->
+    <section id="view-symptoms" class="hidden-view space-y-6">
+      <div class="glass rounded-3xl p-6 space-y-5">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Symptom Analysis &amp; Safety Triage</h2>
+          <p class="text-sm text-slate-400">Select your symptoms below. Red-flag symptoms immediately trigger an emergency warning.</p>
+        </div>
+
+        <form onsubmit="submitSymptoms(event)" class="space-y-4">
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Main Symptom *</label>
+              <input id="sym-main" type="text" required placeholder="e.g., Fever" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Duration *</label>
+              <select id="sym-duration" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm">
+                <option value="Less than 24 hours">Less than 24 hours</option>
+                <option value="1-3 days" selected>1-3 days</option>
+                <option value="4-7 days">4-7 days</option>
+                <option value="More than 1 week">More than 1 week</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Severity *</label>
+              <select id="sym-severity" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm">
+                <option value="Mild">Mild</option>
+                <option value="Moderate" selected>Moderate</option>
+                <option value="Severe">Severe</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs text-slate-300">Search &amp; Select Additional Symptoms</label>
+              <input id="sym-search" type="text" oninput="filterSymptomChips()" placeholder="Search symptoms..." class="px-3 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs" />
+            </div>
+            <div id="sym-catalog" class="flex flex-wrap gap-2 max-h-56 overflow-y-auto p-3 rounded-2xl bg-slate-900/60 border border-slate-800"></div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Relevant Medical History (Optional)</label>
+              <input id="sym-history" type="text" placeholder="e.g., Asthma, seasonal allergies" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Additional Notes (Optional)</label>
+              <input id="sym-notes" type="text" placeholder="Describe any additional details..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm" />
+            </div>
+          </div>
+
+          <button type="submit" class="px-6 py-2.5 rounded-xl btn-primary text-sm">Run Safety Check &amp; Analysis</button>
+        </form>
+      </div>
+
+      <div id="sym-result-box" class="hidden-view glass rounded-3xl p-6 space-y-4"></div>
+    </section>
+
+    <!-- 6. MEDICAL REPORT UPLOAD -->
+    <section id="view-reports" class="hidden-view space-y-6">
+      <div class="glass rounded-3xl p-6 space-y-5">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Medical Report Upload &amp; Lab Extraction</h2>
+          <p class="text-sm text-slate-400">Upload CBC, Blood Glucose, Lipid Profile, or Thyroid reports (PDF, JPG, JPEG, PNG up to 10 MB).</p>
+        </div>
+
+        <form onsubmit="uploadReport(event)" class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Report Category</label>
+              <select id="rep-category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm">
+                <option>Complete Blood Count (CBC)</option>
+                <option>Blood Glucose Report</option>
+                <option>Lipid Profile</option>
+                <option>Thyroid Function Test</option>
+                <option>General Laboratory Report</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Select Report File *</label>
+              <input id="rep-file" type="file" accept=".pdf,.jpg,.jpeg,.png" required class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-cyan-500/20 file:text-cyan-300" />
+            </div>
+          </div>
+          <button type="submit" class="px-6 py-2.5 rounded-xl btn-primary text-sm">Upload &amp; Extract Values</button>
+        </form>
+      </div>
+
+      <div id="rep-result-box" class="hidden-view glass rounded-3xl p-6 space-y-4"></div>
+    </section>
+
+    <!-- 7. COMBINED ASSESSMENT -->
+    <section id="view-combined" class="hidden-view space-y-6">
+      <div class="glass rounded-3xl p-6 space-y-4">
+        <h2 class="text-2xl font-bold text-white">Combined Health Assessment</h2>
+        <p class="text-sm text-slate-400">Combine a recent symptom check with an uploaded laboratory report for an organized summary to discuss with your doctor.</p>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Select Symptom Assessment</label>
+            <select id="comb-symptom-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Select Medical Report</label>
+            <select id="comb-report-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm"></select>
+          </div>
+        </div>
+        <button onclick="runCombinedAssessment()" class="px-6 py-2.5 rounded-xl btn-primary text-sm">Generate Combined Summary</button>
+      </div>
+      <div id="comb-result-box" class="hidden-view glass rounded-3xl p-6 space-y-3"></div>
+    </section>
+
+    <!-- 8. AI CHATBOT -->
+    <section id="view-chat" class="hidden-view max-w-4xl mx-auto space-y-4">
+      <div class="glass rounded-3xl p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-bold text-white">AI Health Assistant</h2>
+            <p class="text-xs text-slate-400">Ask about lab terms, general precautions, or your consented records. Never diagnoses or prescribes.</p>
+          </div>
+          <button onclick="clearChat()" class="text-xs text-rose-300 hover:underline">Clear Chat</button>
+        </div>
+
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button onclick="quickChat('What does Hemoglobin mean?')" class="px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-cyan-300">What is Hemoglobin?</button>
+          <button onclick="quickChat('What is HbA1c?')" class="px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-cyan-300">Explain HbA1c</button>
+          <button onclick="quickChat('Summarize my recent assessment')" class="px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-purple-300">Summarize my records</button>
+        </div>
+
+        <div id="chat-messages" class="h-80 overflow-y-auto space-y-3 p-4 rounded-2xl bg-slate-950/60 border border-slate-800 text-sm"></div>
+
+        <form onsubmit="sendChat(event)" class="flex gap-2">
+          <input id="chat-input" type="text" required placeholder="Type your health question..." class="flex-1 px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm" />
+          <button type="submit" class="px-5 py-2.5 rounded-xl btn-primary text-sm">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 9. HISTORY -->
+    <section id="view-history" class="hidden-view space-y-6">
+      <div class="glass rounded-3xl p-6 space-y-4">
+        <h2 class="text-2xl font-bold text-white">Personal Health History</h2>
+        <div id="history-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- 10. ML PERFORMANCE PAGE -->
+    <section id="view-ml" class="hidden-view space-y-6">
+      <div class="glass rounded-3xl p-6 space-y-4">
+        <h2 class="text-2xl font-bold text-white">Experimental ML Model Evaluation</h2>
+        <p class="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
+          Academic Notice: Metrics below evaluate the experimental classifier on a synthetic educational dataset only and do NOT represent clinical performance.
+        </p>
+        <div id="ml-metrics-box" class="grid sm:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- 11. PROFILE & PRIVACY -->
+    <section id="view-profile" class="hidden-view max-w-2xl mx-auto space-y-6">
+      <div class="glass rounded-3xl p-6 space-y-4">
+        <h2 class="text-2xl font-bold text-white">Profile &amp; Privacy Settings</h2>
+        <form onsubmit="saveProfile(event)" class="grid sm:grid-cols-2 gap-4 text-sm">
+          <div><label class="text-xs text-slate-400">Full Name</label><input id="prof-name" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700" /></div>
+          <div><label class="text-xs text-slate-400">Age</label><input id="prof-age" type="number" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700" /></div>
+          <div><label class="text-xs text-slate-400">Phone</label><input id="prof-phone" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700" /></div>
+          <div><label class="text-xs text-slate-400">Blood Group</label><input id="prof-blood" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700" /></div>
+          <div class="sm:col-span-2"><label class="text-xs text-slate-400">Known Conditions</label><input id="prof-cond" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700" /></div>
+          <div class="sm:col-span-2"><label class="text-xs text-slate-400">Allergies</label><input id="prof-allergy" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700" /></div>
+          <button type="submit" class="sm:col-span-2 py-2.5 rounded-xl btn-primary">Save Profile</button>
+        </form>
+        <hr class="border-slate-800" />
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <button onclick="deleteMyAccount()" class="px-4 py-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs">Delete Account &amp; All Data</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let token = localStorage.getItem('hc_token') || '';
+    let symptomCatalog = [];
+    let selectedAdditional = new Set();
+
+    function showToast(msg, isError = false) {
+      const box = document.getElementById('toast');
+      box.textContent = msg;
+      box.className = `fixed bottom-5 right-5 z-50 max-w-sm glass rounded-xl p-4 border-l-4 text-sm ${isError ? 'border-rose-500 text-rose-200' : 'border-cyan-400 text-cyan-100'}`;
+      setTimeout(() => box.classList.add('hidden-view'), 4000);
+    }
+
+    async function api(path, options = {}) {
+      const headers = options.headers || {};
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      if (!(options.body instanceof FormData) && !headers['Content-Type']) {
+        headers['Content-Type'] = 'application/json';
+      }
+      const res = await fetch(path, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || 'Request failed');
+      return data;
+    }
+
+    function updateNav() {
+      const isAuth = Boolean(token);
+      document.getElementById('nav-public').classList.toggle('hidden-view', isAuth);
+      document.getElementById('nav-auth').classList.toggle('hidden-view', !isAuth);
+    }
+
+    function navigate(view) {
+      const protectedViews = ['dashboard', 'symptoms', 'reports', 'combined', 'chat', 'history', 'ml', 'profile'];
+      if (protectedViews.includes(view) && !token) {
+        view = 'login';
+      }
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden-view'));
+      const target = document.getElementById(`view-${view}`);
+      if (target) target.classList.remove('hidden-view');
+      updateNav();
+
+      if (view === 'dashboard') loadDashboard();
+      if (view === 'symptoms') loadSymptomCatalog();
+      if (view === 'combined') loadCombinedOptions();
+      if (view === 'chat') loadChatHistory();
+      if (view === 'history') loadHistory();
+      if (view === 'ml') loadMlMetrics();
+      if (view === 'profile') loadProfile();
+    }
+
+    function togglePassword(id, btn) {
+      const inp = document.getElementById(id);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      btn.textContent = inp.type === 'password' ? 'Show' : 'Hide';
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      try {
+        const res = await api('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({
+            full_name: document.getElementById('reg-name').value,
+            email: document.getElementById('reg-email').value,
+            age: Number(document.getElementById('reg-age').value),
+            gender: document.getElementById('reg-gender').value || null,
+            phone: document.getElementById('reg-phone').value || null,
+            password: document.getElementById('reg-pass').value,
+            confirm_password: document.getElementById('reg-pass2').value,
+            consent_accepted: document.getElementById('reg-consent').checked,
+          }),
+        });
+        token = res.access_token;
+        localStorage.setItem('hc_token', token);
+        showToast('Account created successfully!');
+        navigate('dashboard');
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      try {
+        const res = await api('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: document.getElementById('login-email').value,
+            password: document.getElementById('login-password').value,
+          }),
+        });
+        token = res.access_token;
+        localStorage.setItem('hc_token', token);
+        showToast('Signed in successfully!');
+        navigate('dashboard');
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    async function handleForgotPassword() {
+      const email = document.getElementById('login-email').value || prompt('Enter your account email:');
+      if (!email) return;
+      try {
+        const res = await api('/api/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) });
+        showToast(res.message);
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    function logout() {
+      token = '';
+      localStorage.removeItem('hc_token');
+      navigate('landing');
+    }
+
+    async function loadDashboard() {
+      try {
+        const data = await api('/api/dashboard/summary');
+        document.getElementById('dash-welcome').textContent = `Welcome, ${data.user.full_name}`;
+        document.getElementById('dash-profile-summary').textContent = `Age: ${data.user.age || 'N/A'} • Gender: ${data.user.gender || 'N/A'} • Email: ${data.user.email}`;
+        document.getElementById('stat-assessments').textContent = data.stats.total_assessments;
+        document.getElementById('stat-reports').textContent = data.stats.total_reports;
+        document.getElementById('stat-combined').textContent = data.stats.total_combined;
+        document.getElementById('stat-emergencies').textContent = data.stats.emergency_alerts;
+
+        document.getElementById('dash-recent-assessments').innerHTML = data.recent_assessments.length
+          ? data.recent_assessments.map(a => `<div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 flex justify-between"><span><strong>${a.main_symptom}</strong> (${a.severity})</span><span class="text-xs text-slate-400">${a.created_at.slice(0,10)}</span></div>`).join('')
+          : '<p class="text-slate-400">No symptom assessments yet.</p>';
+
+        document.getElementById('dash-recent-reports').innerHTML = data.recent_reports.length
+          ? data.recent_reports.map(r => `<div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 flex justify-between"><span><strong>${r.original_filename}</strong> (${r.lab_values.length} values)</span><span class="text-xs text-slate-400">${r.file_type}</span></div>`).join('')
+          : '<p class="text-slate-400">No medical reports uploaded yet.</p>';
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    async function loadSymptomCatalog() {
+      if (symptomCatalog.length) return renderSymptomChips();
+      const res = await api('/api/symptoms/catalog');
+      symptomCatalog = res.symptoms;
+      renderSymptomChips();
+    }
+
+    function renderSymptomChips(filter = '') {
+      const container = document.getElementById('sym-catalog');
+      const q = filter.toLowerCase();
+      container.innerHTML = symptomCatalog
+        .filter(s => s.label.toLowerCase().includes(q) || s.category.toLowerCase().includes(q))
+        .map(s => `<button type="button" onclick="toggleSymptom('${s.id}')" title="${s.description}" class="px-3 py-1.5 rounded-xl border text-xs ${selectedAdditional.has(s.id) ? 'chip-active' : 'border-slate-700 bg-slate-950/60 text-slate-300'}">${s.label}</button>`)
+        .join('');
+    }
+
+    function filterSymptomChips() {
+      renderSymptomChips(document.getElementById('sym-search').value);
+    }
+
+    function toggleSymptom(id) {
+      if (selectedAdditional.has(id)) selectedAdditional.delete(id);
+      else selectedAdditional.add(id);
+      filterSymptomChips();
+    }
+
+    async function submitSymptoms(e) {
+      e.preventDefault();
+      try {
+        const res = await api('/api/symptoms/analyze', {
+          method: 'POST',
+          body: JSON.stringify({
+            main_symptom: document.getElementById('sym-main').value,
+            additional_symptoms: Array.from(selectedAdditional),
+            duration: document.getElementById('sym-duration').value,
+            severity: document.getElementById('sym-severity').value,
+            medical_history: document.getElementById('sym-history').value || null,
+            additional_notes: document.getElementById('sym-notes').value || null,
+          }),
+        });
+        const box = document.getElementById('sym-result-box');
+        box.classList.remove('hidden-view');
+        const a = res.assessment;
+        if (a.is_emergency) {
+          box.innerHTML = `<div class="p-5 rounded-2xl bg-rose-500/20 border border-rose-500 text-rose-100 space-y-2">
+            <h3 class="text-lg font-bold">🚨 ${res.emergency_alert.warning_message}</h3>
+            <ul class="list-disc pl-5 text-sm">${a.emergency_reasons.map(r => `<li>${r}</li>`).join('')}</ul>
+          </div>`;
+        } else {
+          box.innerHTML = `
+            <h3 class="text-lg font-bold text-cyan-300">Preliminary Symptom Associations (Educational Only)</h3>
+            <div class="grid md:grid-cols-3 gap-4">${a.associations.map(item => `
+              <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-700 space-y-1">
+                <p class="font-semibold text-white text-sm">${item.pattern_name}</p>
+                <p class="text-xs text-cyan-400">Experimental Score: ${item.relative_match_score}%</p>
+                <p class="text-xs text-slate-300">${item.description}</p>
+              </div>`).join('')}
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 text-sm">
+              <p class="font-semibold text-white mb-1">General Precautions:</p>
+              <ul class="list-disc pl-5 text-slate-300 space-y-1">${a.precautions.map(p => `<li>${p}</li>`).join('')}</ul>
+            </div>
+            <p class="text-xs text-slate-400">${res.disclaimer}</p>`;
+        }
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    async function uploadReport(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('rep-file');
+      if (!fileInput.files.length) return;
+      const fd = new FormData();
+      fd.append('file', fileInput.files[0]);
+      fd.append('report_category', document.getElementById('rep-category').value);
+      try {
+        const res = await api('/api/reports/upload', { method: 'POST', body: fd });
+        const r = res.report;
+        const box = document.getElementById('rep-result-box');
+        box.classList.remove('hidden-view');
+        box.innerHTML = `
+          <div class="flex justify-between items-center">
+            <h3 class="text-lg font-bold text-white">${r.original_filename}</h3>
+            <span class="text-xs text-cyan-300">${r.extraction_method}</span>
+          </div>
+          <p class="text-sm text-slate-300">${r.summary_text}</p>
+          ${r.lab_values.length ? `<div class="overflow-x-auto"><table class="w-full text-xs text-left">
+            <thead><tr class="text-slate-400 border-b border-slate-800"><th class="py-2">Test</th><th>Value</th><th>Printed Range</th><th>Status</th></tr></thead>
+            <tbody>${r.lab_values.map(lv => `<tr class="border-b border-slate-800/60"><td class="py-2 font-medium text-white">${lv.test_name}</td><td>${lv.measured_value} ${lv.unit || ''}</td><td>${lv.reference_range || 'Not printed'}</td><td class="text-cyan-300">${lv.status_indicator}</td></tr>`).join('')}</tbody>
+          </table></div>` : ''}
+          <p class="text-xs text-slate-400">${res.disclaimer}</p>`;
+        showToast('Report uploaded and processed!');
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    async function loadCombinedOptions() {
+      const [symRes, repRes] = await Promise.all([api('/api/symptoms/history'), api('/api/reports')]);
+      document.getElementById('comb-symptom-select').innerHTML = '<option value="">-- None --</option>' + symRes.history.map(s => `<option value="${s.id}">${s.main_symptom} (${s.created_at.slice(0,10)})</option>`).join('');
+      document.getElementById('comb-report-select').innerHTML = '<option value="">-- None --</option>' + repRes.reports.map(r => `<option value="${r.id}">${r.original_filename} (${r.created_at.slice(0,10)})</option>`).join('');
+    }
+
+    async function runCombinedAssessment() {
+      const saId = document.getElementById('comb-symptom-select').value;
+      const repId = document.getElementById('comb-report-select').value;
+      try {
+        const res = await api('/api/assessment/combined', {
+          method: 'POST',
+          body: JSON.stringify({
+            symptom_assessment_id: saId ? Number(saId) : null,
+            medical_report_id: repId ? Number(repId) : null,
+          }),
+        });
+        const c = res.combined_assessment;
+        const box = document.getElementById('comb-result-box');
+        box.classList.remove('hidden-view');
+        box.innerHTML = `
+          <h3 class="text-lg font-bold text-purple-300">Combined Preliminary Summary</h3>
+          <p class="text-sm text-slate-200">${c.preliminary_summary}</p>
+          ${c.potential_concerns.length ? `<div class="text-sm text-amber-300"><strong>Potential Concerns:</strong><ul class="list-disc pl-5">${c.potential_concerns.map(x => `<li>${x}</li>`).join('')}</ul></div>` : ''}
+          <div class="text-sm text-slate-300"><strong>Recommendations:</strong><ul class="list-disc pl-5">${c.safety_recommendations.map(x => `<li>${x}</li>`).join('')}</ul></div>
+          <p class="text-xs text-slate-400">${c.disclaimer}</p>`;
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    async function loadChatHistory() {
+      const res = await api('/api/chat/history');
+      const box = document.getElementById('chat-messages');
+      box.innerHTML = res.messages.length
+        ? res.messages.map(m => `<div class="flex ${m.sender === 'user' ? 'justify-end' : 'justify-start'}"><div class="max-w-lg px-4 py-2.5 rounded-2xl ${m.sender === 'user' ? 'bg-cyan-600/30 border border-cyan-500/30 text-white' : (m.is_emergency ? 'bg-rose-600/30 border border-rose-500 text-rose-100' : 'bg-slate-900 border border-slate-700 text-slate-200')}">${m.message}</div></div>`).join('')
+        : '<p class="text-slate-400">Ask a healthcare question to start the conversation.</p>';
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function quickChat(text) {
+      document.getElementById('chat-input').value = text;
+      sendChat(new Event('submit'));
+    }
+
+    async function sendChat(e) {
+      e.preventDefault();
+      const inp = document.getElementById('chat-input');
+      const msg = inp.value.trim();
+      if (!msg) return;
+      inp.value = '';
+      try {
+        await api('/api/chat/message', { method: 'POST', body: JSON.stringify({ message: msg, include_context: true, consent_confirmed: true }) });
+        await loadChatHistory();
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    async function clearChat() {
+      await api('/api/chat/history', { method: 'DELETE' });
+      loadChatHistory();
+    }
+
+    async function loadHistory() {
+      const [sym, rep] = await Promise.all([api('/api/symptoms/history'), api('/api/reports')]);
+      const box = document.getElementById('history-list');
+      const items = [
+        ...sym.history.map(s => `<div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 flex justify-between items-center"><div><p class="font-semibold text-white">Symptom Check: ${s.main_symptom}</p><p class="text-xs text-slate-400">Severity: ${s.severity} • Duration: ${s.duration} • ${s.created_at.slice(0,16)}</p></div><button onclick="deleteSymptom(${s.id})" class="text-xs text-rose-400 hover:underline">Delete</button></div>`),
+        ...rep.reports.map(r => `<div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 flex justify-between items-center"><div><p class="font-semibold text-cyan-300">Report: ${r.original_filename}</p><p class="text-xs text-slate-400">${r.lab_values.length} extracted value(s) • ${r.created_at.slice(0,16)}</p></div><button onclick="deleteReport(${r.id})" class="text-xs text-rose-400 hover:underline">Delete</button></div>`)
+      ];
+      box.innerHTML = items.length ? items.join('') : '<p class="text-slate-400 text-sm">No records found yet.</p>';
+    }
+
+    async function deleteSymptom(id) { await api(`/api/symptoms/history/${id}`, { method: 'DELETE' }); loadHistory(); }
+    async function deleteReport(id) { await api(`/api/reports/${id}`, { method: 'DELETE' }); loadHistory(); }
+
+    async function loadMlMetrics() {
+      const res = await api('/api/ml/performance');
+      const ev = res.evaluation;
+      document.getElementById('ml-metrics-box').innerHTML = `
+        <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800"><p class="text-xs text-slate-400">Accuracy</p><p class="text-2xl font-bold text-cyan-400">${ev.accuracy}%</p></div>
+        <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800"><p class="text-xs text-slate-400">Macro Precision</p><p class="text-2xl font-bold text-blue-400">${ev.precision_macro}%</p></div>
+        <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800"><p class="text-xs text-slate-400">Macro Recall</p><p class="text-2xl font-bold text-purple-400">${ev.recall_macro}%</p></div>
+        <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800"><p class="text-xs text-slate-400">Macro F1-Score</p><p class="text-2xl font-bold text-emerald-400">${ev.f1_macro}%</p></div>
+        <div class="sm:col-span-4 p-4 rounded-2xl bg-slate-900/70 border border-slate-800 text-xs text-slate-300 space-y-1">
+          <p><strong>Algorithm:</strong> ${ev.algorithm}</p>
+          <p><strong>Dataset Provenance:</strong> ${ev.dataset_provenance} (${ev.dataset_rows} rows)</p>
+          <p><strong>Model Version:</strong> ${ev.model_version}</p>
+        </div>`;
+    }
+
+    async function loadProfile() {
+      const res = await api('/api/patient/profile');
+      const p = res.profile;
+      document.getElementById('prof-name').value = p.full_name || '';
+      document.getElementById('prof-age').value = p.age || '';
+      document.getElementById('prof-phone').value = p.phone || '';
+      document.getElementById('prof-blood').value = p.blood_group || '';
+      document.getElementById('prof-cond').value = p.known_conditions || '';
+      document.getElementById('prof-allergy').value = p.allergies || '';
+    }
+
+    async function saveProfile(e) {
+      e.preventDefault();
+      try {
+        await api('/api/patient/profile', {
+          method: 'PUT',
+          body: JSON.stringify({
+            full_name: document.getElementById('prof-name').value,
+            age: Number(document.getElementById('prof-age').value) || null,
+            phone: document.getElementById('prof-phone').value || null,
+            blood_group: document.getElementById('prof-blood').value || null,
+            known_conditions: document.getElementById('prof-cond').value || null,
+            allergies: document.getElementById('prof-allergy').value || null,
+          }),
+        });
+        showToast('Profile saved!');
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    async function deleteMyAccount() {
+      if (!confirm('Delete your account and all stored health data permanently?')) return;
+      await api('/api/patient/account', { method: 'DELETE' });
+      logout();
+      showToast('Account deleted.');
+    }
+
+    // Initialize
+    if (token) navigate('dashboard');
+    else updateNav();
+  </script>
+</body>
+</html>
